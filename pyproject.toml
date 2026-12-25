@@ -56,6 +56,9 @@ src = ["src", "tests", "evals"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N", "C4", "PT", "RET"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["konverge_agent", "tests", "evals"]
+
 [tool.mypy]
 python_version = "3.12"
 strict = true
