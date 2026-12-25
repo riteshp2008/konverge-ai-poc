@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from typing import Protocol
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
@@ -32,6 +33,12 @@ class AgentResult:
     @property
     def in_scope(self) -> bool:
         return self.skill is not None
+
+
+class Agent(Protocol):
+    """Anything that turns a question into an ``AgentResult``."""
+
+    def run(self, question: str) -> AgentResult: ...
 
 
 class SkillAgent:
