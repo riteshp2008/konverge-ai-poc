@@ -48,7 +48,7 @@ class LLMSkillRouter:
         return RouteDecision(skill=self._parse(raw), raw=raw)
 
     def _parse(self, raw: str) -> str | None:
-        tokens = re.findall(r"[a-z_]+", raw.lower())
+        tokens: list[str] = re.findall(r"[a-z_]+", raw.lower())
         for token in tokens:
             if token == NO_SKILL:
                 return None

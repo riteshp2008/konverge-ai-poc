@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 import requests
 
@@ -18,19 +18,19 @@ class AgentApiClient:
         self._session = requests.Session()
 
     def health(self) -> dict[str, Any]:
-        return self._request("GET", "/health")
+        return cast(dict[str, Any], self._request("GET", "/health"))
 
     def ask(self, question: str) -> dict[str, Any]:
-        return self._request("POST", "/v1/ask", json={"question": question})
+        return cast(dict[str, Any], self._request("POST", "/v1/ask", json={"question": question}))
 
     def skills(self) -> list[dict[str, Any]]:
-        return self._request("GET", "/v1/skills")
+        return cast(list[dict[str, Any]], self._request("GET", "/v1/skills"))
 
     def entities(self) -> list[dict[str, Any]]:
-        return self._request("GET", "/v1/entities")
+        return cast(list[dict[str, Any]], self._request("GET", "/v1/entities"))
 
     def metrics(self, recent: int = 50) -> dict[str, Any]:
-        return self._request("GET", "/v1/metrics", params={"recent": recent})
+        return cast(dict[str, Any], self._request("GET", "/v1/metrics", params={"recent": recent}))
 
     def _request(self, method: str, path: str, **kwargs: Any) -> Any:
         try:

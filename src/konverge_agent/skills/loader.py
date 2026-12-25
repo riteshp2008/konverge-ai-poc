@@ -35,13 +35,15 @@ def load_skill(path: Path) -> Skill:
         raise SkillDefinitionError(f"Cannot parse {path.name}: {exc}") from exc
     body = post.content.strip()
     try:
-        return Skill(
-            name=post.metadata.get("name", path.stem),
-            description=post.metadata.get("description", ""),
-            tools=tuple(post.metadata.get("tools", ())),
-            examples=tuple(post.metadata.get("examples", ())),
-            instructions=body,
-            acceptance_criteria=extract_acceptance_criteria(body),
+        return Skill.model_validate(
+            {
+                "name": post.metadata.get("name", path.stem),
+                "description": post.metadata.get("description", ""),
+                "tools": post.metadata.get("tools", ()),
+                "examples": post.metadata.get("examples", ()),
+                "instructions": body,
+                "acceptance_criteria": extract_acceptance_criteria(body),
+            }
         )
     except ValidationError as exc:
         raise SkillDefinitionError(f"Invalid skill {path.name}: {exc}") from exc
