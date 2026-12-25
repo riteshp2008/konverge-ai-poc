@@ -1,0 +1,5 @@
+entity_id,legal_name,country,region_hq,entity_type,parent_id,ultimate_parent_id,client_type
+E-BLK-INC,"BlackRock, Inc.",United States,Americas,Group,,,Asset & Wealth Managers
+E-BLK-FA,BlackRock Fund Advisors,United States,Americas,Manager,E-BLK-INC,,Asset & Wealth Managers
+E-BLK-IVV,iShares Core S&P 500 ETF,United States,Americas,Fund,E-BLK-FA,,Asset & Wealth Managers
+E-BLK-LUX,BlackRock (Luxembourg) S.A.,Luxembourg,EMEA,ManCo,E-BLK-INC,,Asset & Wealth Managers
