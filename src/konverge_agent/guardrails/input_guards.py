@@ -61,10 +61,11 @@ class SensitiveDataGuard:
 
     _PATTERNS: ClassVar[MappingProxyType[str, re.Pattern[str]]] = MappingProxyType(
         {
-            "email address": re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"),
-            "payment card number": re.compile(r"\b(?:\d[ -]?){13,19}\b"),
-            "AWS access key": re.compile(r"\b(AKIA|ASIA)[0-9A-Z]{16}\b"),
-            "US SSN": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
+            # Keys carry their article so the message reads correctly ("an email address").
+            "an email address": re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"),
+            "a payment card number": re.compile(r"\b(?:\d[ -]?){13,19}\b"),
+            "an AWS access key": re.compile(r"\b(AKIA|ASIA)[0-9A-Z]{16}\b"),
+            "a US SSN": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
         }
     )
 
@@ -72,6 +73,6 @@ class SensitiveDataGuard:
         for label, pattern in self._PATTERNS.items():
             if pattern.search(question):
                 return GuardrailVerdict.block(
-                    self.name, f"The question appears to contain a {label}; please remove it."
+                    self.name, f"The question appears to contain {label}; please remove it."
                 )
         return GuardrailVerdict.allow(self.name)

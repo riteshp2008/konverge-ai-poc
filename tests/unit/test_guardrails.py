@@ -63,16 +63,18 @@ def test_legitimate_questions_pass_injection_guard(question: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "question",
+    ("question", "label"),
     [
-        "my email is jane.doe@example.com, who owns E-BLK-FA?",
-        "card 4111 1111 1111 1111",
-        "key AKIAABCDEFGHIJKLMNOP",
-        "ssn 123-45-6789",
+        ("my email is jane.doe@example.com, who owns E-BLK-FA?", "an email address"),
+        ("card 4111 1111 1111 1111", "a payment card number"),
+        ("key AKIAABCDEFGHIJKLMNOP", "an AWS access key"),
+        ("ssn 123-45-6789", "a US SSN"),
     ],
 )
-def test_sensitive_data_blocked(question: str) -> None:
-    assert not SensitiveDataGuard().check(question).allowed
+def test_sensitive_data_blocked(question: str, label: str) -> None:
+    verdict = SensitiveDataGuard().check(question)
+    assert not verdict.allowed
+    assert verdict.reason == f"The question appears to contain {label}; please remove it."
 
 
 def test_sensitive_data_allows_fund_names_with_numbers() -> None:
