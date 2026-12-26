@@ -14,6 +14,7 @@ from konverge_agent.agent.prompts import build_skill_prompt
 from konverge_agent.agent.router import SkillRouter
 from konverge_agent.agent.tool_executor import ToolCallRecord, ToolExecutor
 from konverge_agent.llm.messages import message_text
+from konverge_agent.llm.normalize import normalize_text
 from konverge_agent.skills import Skill, SkillRegistry
 
 OUT_OF_SCOPE_ANSWER = (
@@ -78,7 +79,8 @@ class SkillAgent:
         for step in range(1, self._max_steps + 1):
             reply = model.invoke(messages)
             if not isinstance(reply, AIMessage) or not reply.tool_calls:
-                return AgentResult(message_text(reply), skill.name, records, step)
+                answer = normalize_text(message_text(reply))
+                return AgentResult(answer, skill.name, records, step)
             messages.append(reply)
             for call in reply.tool_calls:
                 tool_message, record = executor.execute(call)
