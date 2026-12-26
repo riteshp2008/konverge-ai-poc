@@ -212,6 +212,46 @@ pytest evals -m eval                    # live Bedrock evals with the DeepEval G
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs lint, mypy and the tests on
 every push.
 
+## Deploying to AWS (Terraform)
+
+The API runs on **AWS Lambda** (Python 3.13, arm64) behind an **API Gateway HTTP API**. The
+dashboard stays on your machine and points at the deployed URL.
+
+```text
+infra/
+  bootstrap/          # one-off: versioned, encrypted, TLS-only S3 bucket for Terraform state
+  modules/agent_api/  # Lambda, IAM (least privilege Bedrock), HTTP API, logs, artifact bucket
+  envs/dev/           # dev environment: S3 backend, generated API key, module wiring
+```
+
+```bash
+# 1. Build the Lambda zip from Linux arm64 wheels (Docker is not needed)
+python scripts/build_lambda.py
+
+# 2. Create the state bucket (once per account and region)
+cd infra/bootstrap && terraform init && terraform apply
+
+# 3. Deploy dev
+cd ../envs/dev
+terraform init -backend-config="bucket=$(terraform -chdir=../../bootstrap output -raw state_bucket)"
+terraform apply
+
+# 4. Point the local dashboard at it
+echo "KONVERGE_API_BASE_URL=$(terraform output -raw api_url)" >> ../../../.env
+echo "KONVERGE_API_KEY=$(terraform output -raw api_key)"     >> ../../../.env
+```
+
+* **Auth**: every `/v1/*` route needs an `X-API-Key` header. Terraform generates the key,
+  and `/health` stays open.
+* **Observability**: each interaction is logged as structured JSON to CloudWatch
+  (`/aws/lambda/konverge-dev-api`). API Gateway access logs and throttling (5 rps, burst 10)
+  are also on.
+* **Redeploys**: the package is uploaded under a content-addressed S3 key, so `terraform
+  apply` updates the Lambda only when the code changes.
+* If you sign in with `aws login`, export the credentials first, because Terraform reads
+  only standard credentials:
+  `eval "$(aws configure export-credentials --format env)"`.
+
 ## Configuration
 
 All settings live in [`config.py`](src/konverge_agent/config.py) and can be overridden with
