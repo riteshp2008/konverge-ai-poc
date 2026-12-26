@@ -5,16 +5,20 @@ from __future__ import annotations
 import hmac
 from typing import Annotated
 
-from fastapi import Header, HTTPException, status
+from fastapi import HTTPException, Security, status
+from fastapi.security import APIKeyHeader
 
 from konverge_agent.api.dependencies import ContainerDep
 
 API_KEY_HEADER = "X-API-Key"
 
+# Declared as a security scheme so Swagger UI shows an "Authorize" button.
+_api_key_scheme = APIKeyHeader(name=API_KEY_HEADER, auto_error=False)
+
 
 def require_api_key(
     container: ContainerDep,
-    x_api_key: Annotated[str | None, Header(alias=API_KEY_HEADER)] = None,
+    x_api_key: Annotated[str | None, Security(_api_key_scheme)] = None,
 ) -> None:
     """Reject the request unless it carries the configured key (no-op when none is set)."""
     expected = container.settings.api_key

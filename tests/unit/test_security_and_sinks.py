@@ -53,3 +53,12 @@ def test_logging_sink_emits_json(caplog: pytest.LogCaptureFixture) -> None:
     with caplog.at_level(logging.INFO, logger="konverge_agent.interactions"):
         LoggingSink().write(record)
     assert '"request_id":"r1"' in caplog.text
+
+
+def test_openapi_declares_api_key_scheme(secured_client: TestClient) -> None:
+    schema = secured_client.get("/openapi.json").json()
+    assert schema["components"]["securitySchemes"]["APIKeyHeader"] == {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+    }
