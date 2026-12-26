@@ -214,6 +214,8 @@ every push.
 
 ## Deploying to AWS (Terraform)
 
+A one-page architecture and demo walkthrough is in [`docs/demo.html`](docs/demo.html).
+
 The API runs on **AWS Lambda** (Python 3.13, arm64) behind an **API Gateway HTTP API**. The
 dashboard stays on your machine and points at the deployed URL.
 
