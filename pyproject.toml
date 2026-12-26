@@ -22,6 +22,8 @@ dependencies = [
 [project.optional-dependencies]
 server = [
     "uvicorn[standard]==0.58.0",
+    # CRT is needed for credentials from `aws login` when running locally.
+    "boto3[crt]==1.45.8",
 ]
 lambda = [
     "mangum==0.22.0",
@@ -32,6 +34,7 @@ dashboard = [
     "requests==2.34.2",
 ]
 dev = [
+    "boto3[crt]==1.45.8",
     "pytest==9.2.0",
     "pytest-cov",
     "httpx==0.29.0",
