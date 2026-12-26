@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from konverge_agent import __version__
-from konverge_agent.api.routes import router
+from konverge_agent.api.routes import public_router, v1_router
 from konverge_agent.config import get_settings
 from konverge_agent.container import Container, build_container
 
@@ -36,7 +36,8 @@ def create_app(container_factory: Callable[[], Container] = _default_container) 
         description="Routes entity-hierarchy questions to Markdown-defined skills.",
         lifespan=lifespan,
     )
-    app.include_router(router)
+    app.include_router(public_router)
+    app.include_router(v1_router)
     return app
 
 

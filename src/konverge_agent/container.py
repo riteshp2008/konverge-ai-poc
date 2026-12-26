@@ -20,7 +20,7 @@ from konverge_agent.guardrails import (
 )
 from konverge_agent.hierarchy import EntityNameMatcher, HierarchyResolver
 from konverge_agent.llm import create_chat_model
-from konverge_agent.observability import InteractionStore, JsonlSink, RecordSink
+from konverge_agent.observability import InteractionStore, JsonlSink, LoggingSink, RecordSink
 from konverge_agent.service import AgentService
 from konverge_agent.skills import SkillRegistry, load_skills
 from konverge_agent.tools import EntityToolkit
@@ -65,6 +65,8 @@ def build_container(settings: Settings, model: BaseChatModel | None = None) -> C
     sinks: list[RecordSink] = []
     if settings.metrics_log_path is not None:
         sinks.append(JsonlSink(settings.resolve(settings.metrics_log_path)))
+    if settings.log_interactions:
+        sinks.append(LoggingSink())
     store = InteractionStore(capacity=settings.metrics_buffer_size, sinks=sinks)
     return Container(
         settings=settings,

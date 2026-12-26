@@ -20,7 +20,9 @@ from konverge_agent.dashboard.views import (
 def main() -> None:
     st.set_page_config(page_title="Konverge Skill Agent", page_icon="🏢", layout="wide")
     st.title("Konverge Skill Agent")
-    client = AgentApiClient(get_settings().api_base_url)
+    settings = get_settings()
+    api_key = settings.api_key.get_secret_value() if settings.api_key else None
+    client = AgentApiClient(settings.api_base_url, api_key=api_key)
 
     try:
         health = client.health()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import threading
 from collections import deque
 from collections.abc import Iterable
@@ -27,6 +28,16 @@ class JsonlSink:
         line = record.model_dump_json() + "\n"
         with self._lock, self._path.open("a", encoding="utf-8") as handle:
             handle.write(line)
+
+
+class LoggingSink:
+    """Emits one structured JSON log line per record (ends up in CloudWatch on Lambda)."""
+
+    def __init__(self, logger: logging.Logger | None = None) -> None:
+        self._logger = logger or logging.getLogger("konverge_agent.interactions")
+
+    def write(self, record: InteractionRecord) -> None:
+        self._logger.info(record.model_dump_json())
 
 
 class InteractionStore:

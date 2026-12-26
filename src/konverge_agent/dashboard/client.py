@@ -6,16 +6,20 @@ from typing import Any, cast
 
 import requests
 
+API_KEY_HEADER = "X-API-Key"
+
 
 class ApiError(RuntimeError):
     """The API was unreachable or returned an error status."""
 
 
 class AgentApiClient:
-    def __init__(self, base_url: str, timeout_s: float = 60.0) -> None:
+    def __init__(self, base_url: str, api_key: str | None = None, timeout_s: float = 60.0) -> None:
         self._base_url = base_url.rstrip("/")
         self._timeout_s = timeout_s
         self._session = requests.Session()
+        if api_key:
+            self._session.headers[API_KEY_HEADER] = api_key
 
     def health(self) -> dict[str, Any]:
         return cast(dict[str, Any], self._request("GET", "/health"))

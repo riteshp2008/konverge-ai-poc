@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 from starlette.concurrency import run_in_threadpool
 
 from konverge_agent.api.dependencies import ContainerDep
@@ -16,12 +16,15 @@ from konverge_agent.api.schemas import (
     MetricsResponse,
     SkillInfo,
 )
+from konverge_agent.api.security import require_api_key
 from konverge_agent.observability import summarize
 
-router = APIRouter()
+public_router = APIRouter()
+# Everything under /v1 is protected by the optional API key.
+v1_router = APIRouter(prefix="/v1", dependencies=[Depends(require_api_key)])
 
 
-@router.get("/health", response_model=HealthResponse, tags=["ops"])
+@public_router.get("/health", response_model=HealthResponse, tags=["ops"])
 def health(container: ContainerDep) -> HealthResponse:
     return HealthResponse(
         status="ok",
@@ -31,24 +34,24 @@ def health(container: ContainerDep) -> HealthResponse:
     )
 
 
-@router.post("/v1/ask", response_model=AskResponse, tags=["agent"])
+@v1_router.post("/ask", response_model=AskResponse, tags=["agent"])
 async def ask(body: AskRequest, container: ContainerDep) -> AskResponse:
     # The LLM client is blocking; keep the event loop free.
     record = await run_in_threadpool(container.service.ask, body.question)
     return AskResponse.from_record(record)
 
 
-@router.get("/v1/skills", response_model=list[SkillInfo], tags=["agent"])
+@v1_router.get("/skills", response_model=list[SkillInfo], tags=["agent"])
 def list_skills(container: ContainerDep) -> list[SkillInfo]:
     return [SkillInfo.model_validate(skill.model_dump()) for skill in container.registry]
 
 
-@router.get("/v1/entities", response_model=list[EntityInfo], tags=["data"])
+@v1_router.get("/entities", response_model=list[EntityInfo], tags=["data"])
 def list_entities(container: ContainerDep) -> list[EntityInfo]:
     return [EntityInfo.model_validate(e.model_dump()) for e in container.repository]
 
 
-@router.get("/v1/metrics", response_model=MetricsResponse, tags=["ops"])
+@v1_router.get("/metrics", response_model=MetricsResponse, tags=["ops"])
 def metrics(
     container: ContainerDep, recent: Annotated[int, Query(ge=0, le=500)] = 50
 ) -> MetricsResponse:

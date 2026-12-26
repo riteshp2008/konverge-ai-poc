@@ -138,7 +138,7 @@ with a scripted fake and nothing else changes.
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install uv
-uv pip install -e ".[dashboard,dev]"
+uv pip install -e ".[server,lambda,dashboard,dev]"
 cp .env.example .env
 ```
 
